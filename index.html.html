@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maths Kitchen – Interactive Worksheets</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange:   #E8622A;
+    --orange-lt:#F2894E;
+    --orange-dk:#C04A18;
+    --yellow:   #F5B942;
+    --yellow-lt:#FAD97A;
+    --cream:    #FDF6EC;
+    --cream-dk: #F7EAD5;
+    --brown:    #4A2C0A;
+    --brown-lt: #7A4D1E;
+    --green:    #3A7D44;
+    --green-lt: #EBF5ED;
+    --teal:     #1D7A8C;
+    --teal-lt:  #E0F4F7;
+    --purple:   #6B4FA0;
+    --purple-lt:#F0EBF9;
+    --red:      #C0392B;
+    --red-lt:   #FDECEA;
+    --text:     #2D1B00;
+    --text-mid: #6B4D2A;
+    --text-lt:  #A07850;
+    --border:   #E8D5B8;
+    --radius:   12px;
+    --shadow:   0 2px 12px rgba(74,44,10,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    background: var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .logo-icon {
+    background: var(--yellow);
+    color: var(--brown);
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 0;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.88);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+  }
+  .nav-cta {
+    background: var(--yellow);
+    color: var(--brown) !important;
+    border-radius: 8px;
+    font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--yellow-lt) !important; }
+
+  /* ─── PAGES ─── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: linear-gradient(135deg, var(--orange-dk) 0%, var(--orange) 50%, var(--orange-lt) 100%);
+    padding: 3.5rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 20% 80%, rgba(245,185,66,0.25) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 40%);
+  }
+  .hero-inner { position: relative; max-width: 640px; margin: 0 auto; }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.88);
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+  .hero-search {
+    display: flex;
+    max-width: 460px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 50px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .hero-search input {
+    flex: 1;
+    border: none;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    background: transparent;
+    color: var(--text);
+    outline: none;
+  }
+  .hero-search button {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    border-radius: 0 50px 50px 0;
+  }
+
+  /* ─── MAIN LAYOUT ─── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+  }
+  .sidebar-section {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .sidebar-header {
+    background: var(--cream-dk);
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text-mid);
+    cursor: pointer;
+    text-align: left;
+    border-bottom: 1px solid rgba(232,213,184,0.4);
+    transition: background 0.12s;
+    gap: 8px;
+  }
+  .filter-btn:last-child { border-bottom: none; }
+  .filter-btn:hover { background: var(--cream); }
+  .filter-btn.active {
+    background: #FFF3E8;
+    color: var(--orange-dk);
+    font-weight: 500;
+  }
+  .filter-btn .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .filter-btn .count {
+    margin-left: auto;
+    font-size: 12px;
+    background: var(--cream-dk);
+    color: var(--text-lt);
+    padding: 1px 7px;
+    border-radius: 20px;
+  }
+
+  .progress-mini { padding: 12px 16px; }
+  .progress-mini p { font-size: 12px; color: var(--text-lt); margin-bottom: 6px; }
+  .pbar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+  .pbar-fill { height: 100%; border-radius: 3px; }
+  .pbar-fill.orange { background: var(--orange); width: 35%; }
+  .pbar-fill.green  { background: var(--green);  width: 80%; }
+  .pbar-label { font-size: 11px; color: var(--text-lt); display: flex; justify-content: space-between; }
+
+  /* ─── TOPIC GRID ─── */
+  .topics-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .topics-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--brown);
+  }
+  .view-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--cream-dk);
+    padding: 3px;
+    border-radius: 8px;
+  }
+  .view-toggle button {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-lt);
+  }
+  .view-toggle button.active {
+    background: #fff;
+    color: var(--orange);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .category-section { margin-bottom: 2.5rem; }
+  .category-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .category-label h3 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .cat-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+  .cat-pill.number   { background: #FFF3E8; color: var(--orange-dk); }
+  .cat-pill.algebra  { background: var(--teal-lt); color: var(--teal); }
+  .cat-pill.geometry { background: var(--green-lt); color: var(--green); }
+  .cat-pill.data     { background: var(--purple-lt); color: var(--purple); }
+  .cat-pill.ratio    { background: #FFF8E6; color: #9A6A00; }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .topic-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    cursor: pointer;
+    transition: box-shadow 0.15s, transform 0.12s, border-color 0.15s;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .topic-card:hover {
+    box-shadow: 0 4px 20px rgba(232,98,42,0.12);
+    border-color: var(--orange-lt);
+    transform: translateY(-2px);
+  }
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .topic-card.number::before   { background: var(--orange); }
+  .topic-card.algebra::before  { background: var(--teal); }
+  .topic-card.geometry::before { background: var(--green); }
+  .topic-card.data::before     { background: var(--purple); }
+  .topic-card.ratio::before    { background: var(--yellow); }
+
+  .topic-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .topic-icon.number   { background: #FFF3E8; }
+  .topic-icon.algebra  { background: var(--teal-lt); }
+  .topic-icon.geometry { background: var(--green-lt); }
+  .topic-icon.data     { background: var(--purple-lt); }
+  .topic-icon.ratio    { background: #FFF8E6; }
+
+  .topic-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .topic-meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+  .q-count { font-size: 12px; color: var(--text-lt); }
+  .difficulty { display: flex; gap: 3px; }
+  .difficulty span { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+  .difficulty span.filled { background: var(--orange); }
+
+  .topic-card.done { border-color: #B8DFBF; }
+  .topic-card.done::after {
+    content: '✓';
+    position: absolute; top: 8px; right: 8px;
+    background: var(--green); color: #fff;
+    width: 18px; height: 18px; border-radius: 50%;
+    font-size: 10px; display: flex; align-items: center; justify-content: center;
+  }
+  .topic-card.inprogress { border-color: var(--yellow); }
+  .topic-card.inprogress::after {
+    content: '…';
+    position: absolute; top: 8px; right: 8px;
+    background: var(--yellow); color: var(--brown);
+    width: 18px; height: 18px; border-radius: 50%;
+    font-size: 12px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ─── WORKSHEET PAGE ─── */
+  .ws-page-hero {
+    background: linear-gradient(135deg, var(--orange-dk) 0%, var(--orange) 100%);
+    padding: 2rem 2rem 1.5rem;
+  }
+  .ws-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 1rem;
+  }
+  .ws-breadcrumb a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ws-breadcrumb a:hover { color: #fff; }
+  .ws-breadcrumb span { color: rgba(255,255,255,0.4); }
+  .ws-page-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .ws-page-hero p {
+    color: rgba(255,255,255,0.85);
+    font-size: 15px;
+  }
+  .ws-meta-pills {
+    display: flex;
+    gap: 8px;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  .ws-meta-pill {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .ws-container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* section tabs */
+  .ws-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--cream-dk);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+  }
+  .ws-tab {
+    flex: 1;
+    min-width: 120px;
+    border: none;
+    background: transparent;
+    padding: 10px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-lt);
+    transition: all 0.15s;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .ws-tab.active {
+    background: #fff;
+    color: var(--orange-dk);
+    box-shadow: 0 1px 6px rgba(0,0,0,0.10);
+  }
+  .ws-tab .tab-label { font-weight: 600; font-size: 11px; display: block; margin-bottom: 2px; }
+  .ws-tab .tab-sub { font-size: 11px; color: var(--text-lt); }
+  .ws-tab.active .tab-sub { color: var(--orange-lt); }
+
+  /* question cards */
+  .ws-section { display: none; }
+  .ws-section.active { display: block; }
+
+  .section-intro {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .section-intro-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .section-intro-icon.a { background: #E8F5E9; }
+  .section-intro-icon.b { background: #FFF3E8; }
+  .section-intro-icon.c { background: var(--teal-lt); }
+  .section-intro-icon.d { background: var(--red-lt); }
+  .section-intro h3 { font-size: 15px; font-weight: 600; margin-bottom: 2px; color: var(--text); }
+  .section-intro p { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+
+  .q-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .q-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .q-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-lt);
+    min-width: 20px;
+    background: var(--cream-dk);
+    padding: 2px 6px;
+    border-radius: 5px;
+    text-align: center;
+  }
+  .q-text { font-size: 15px; color: var(--text); flex: 1; min-width: 180px; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 13px;
+    line-height: 1.1;
+    vertical-align: middle;
+    margin: 0 3px;
+  }
+  .frac span { display: block; text-align: center; }
+  .frac .bar { border-top: 1.5px solid var(--text); width: 100%; margin: 2px 0; }
+
+  input.ans {
+    width: 80px; height: 34px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0 6px;
+    background: var(--cream);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  input.ans:focus { border-color: var(--orange); background: #fff; box-shadow: 0 0 0 3px rgba(232,98,42,0.12); }
+  input.ans.correct { border-color: var(--green); background: var(--green-lt); color: #1a4d20; }
+  input.ans.wrong   { border-color: var(--red);   background: var(--red-lt);   color: #7a1a1a; }
+
+  .check-btn {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text-mid);
+    font-weight: 500;
+    transition: all 0.12s;
+  }
+  .check-btn:hover { background: var(--cream-dk); border-color: var(--orange-lt); color: var(--orange-dk); }
+
+  .feedback { font-size: 13px; margin-top: 4px; min-height: 18px; font-weight: 500; }
+  .feedback.ok { color: var(--green); }
+  .feedback.no { color: var(--red); }
+
+  .mark { font-size: 12px; color: var(--text-lt); font-style: italic; }
+
+  .hint-btn {
+    font-size: 12px;
+    color: var(--teal);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .hint-btn:hover { text-decoration: underline; }
+  .hint-text {
+    font-size: 13px;
+    color: var(--text-mid);
+    background: var(--teal-lt);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 8px 12px;
+    margin-top: 6px;
+    display: none;
+    line-height: 1.5;
+  }
+
+  /* score bar */
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 2rem;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .score-label { font-size: 12px; color: var(--text-lt); margin-bottom: 2px; }
+  .score-val { font-size: 24px; font-weight: 600; color: var(--text); }
+  .progress-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+  .check-all-btn {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .check-all-btn:hover { background: var(--orange-dk); }
+
+  /* nav buttons between sections */
+  .section-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    gap: 12px;
+  }
+  .sec-nav-btn {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text-mid);
+    transition: all 0.12s;
+  }
+  .sec-nav-btn:hover { border-color: var(--orange); color: var(--orange-dk); }
+  .sec-nav-btn.primary { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .sec-nav-btn.primary:hover { background: var(--orange-dk); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--brown);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 13px;
+  }
+  footer strong { color: #fff; }
+
+  @media (max-width: 700px) {
+    .container { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .hero h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('home')">
+    <div class="logo-icon">🍳</div>
+    Maths Kitchen
+  </div>
+  <ul class="nav-links">
+    <li><a class="active" onclick="showPage('home')">Worksheets</a></li>
+    <li><a href="#">Videos</a></li>
+    <li><a href="#">Past Papers</a></li>
+    <li><a href="#">Progress</a></li>
+    <li><a href="#" class="nav-cta">Sign In</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     PAGE: HOME (topic menu)
+══════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>GCSE Maths Practice,<br>Topic by Topic</h1>
+      <p>Work through structured worksheets designed around real exam questions — from Foundation right through to Higher.</p>
+      <div class="hero-search">
+        <input type="text" placeholder="Search a topic, e.g. Pythagoras…">
+        <button>Search</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-header">Filter by tier</div>
+        <button class="filter-btn active"><span class="dot" style="background:var(--orange)"></span>All topics <span class="count">62</span></button>
+        <button class="filter-btn"><span class="dot" style="background:var(--teal)"></span>Foundation <span class="count">48</span></button>
+        <button class="filter-btn"><span class="dot" style="background:var(--purple)"></span>Higher only <span class="count">14</span></button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-header">Filter by strand</div>
+        <button class="filter-btn"><span class="dot" style="background:var(--orange)"></span>Number <span class="count">14</span></button>
+        <button class="filter-btn"><span class="dot" style="background:var(--teal)"></span>Algebra <span class="count">16</span></button>
+        <button class="filter-btn"><span class="dot" style="background:var(--green)"></span>Geometry <span class="count">18</span></button>
+        <button class="filter-btn"><span class="dot" style="background:var(--purple)"></span>Statistics &amp; Probability <span class="count">8</span></button>
+        <button class="filter-btn"><span class="dot" style="background:#9A6A00"></span>Ratio &amp; Proportion <span class="count">6</span></button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-header">My progress</div>
+        <div class="progress-mini">
+          <p>Number</p>
+          <div class="pbar"><div class="pbar-fill orange"></div></div>
+          <div class="pbar-label"><span>5 / 14 topics</span><span>35%</span></div>
+          <br>
+          <p>Algebra</p>
+          <div class="pbar"><div class="pbar-fill" style="background:var(--teal);width:25%"></div></div>
+          <div class="pbar-label"><span>4 / 16 topics</span><span>25%</span></div>
+          <br>
+          <p>Geometry</p>
+          <div class="pbar"><div class="pbar-fill green"></div></div>
+          <div class="pbar-label"><span>14 / 18 topics</span><span>78%</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- TOPIC CONTENT -->
+    <main>
+      <div class="topics-header">
+        <h2>All Topics</h2>
+        <div class="view-toggle">
+          <button class="active">Grid</button>
+          <button>List</button>
+        </div>
+      </div>
+
+      <!-- NUMBER -->
+      <div class="category-section">
+        <div class="category-label">
+          <h3>Number</h3>
+          <span class="cat-pill number">Foundation + Higher</span>
+        </div>
+        <div class="topic-grid">
+          <a class="topic-card number done" onclick="showPage('fractions'); return false;" href="#">
+            <div class="topic-icon number">½</div>
+            <div class="topic-name">Fractions</div>
+            <div class="topic-meta"><span class="q-count">10 questions</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card number inprogress" onclick="comingSoon('Decimals'); return false;" href="#">
+            <div class="topic-icon number">0.5</div>
+            <div class="topic-name">Decimals</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card number" onclick="comingSoon('Percentages'); return false;" href="#">
+            <div class="topic-icon number">%</div>
+            <div class="topic-name">Percentages</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span class="filled"></span></div></div>
+          </a>
+          <a class="topic-card number" onclick="comingSoon('Powers & Roots'); return false;" href="#">
+            <div class="topic-icon number">x²</div>
+            <div class="topic-name">Powers &amp; Roots</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span></span><span></span></div></div>
+          </a>
+          <a class="topic-card number" onclick="comingSoon('Standard Form'); return false;" href="#">
+            <div class="topic-icon number">10ⁿ</div>
+            <div class="topic-name">Standard Form</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card number" onclick="comingSoon('Rounding'); return false;" href="#">
+            <div class="topic-icon number">≈</div>
+            <div class="topic-name">Rounding &amp; Estimation</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span></span><span></span></div></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- ALGEBRA -->
+      <div class="category-section">
+        <div class="category-label">
+          <h3>Algebra</h3>
+          <span class="cat-pill algebra">Foundation + Higher</span>
+        </div>
+        <div class="topic-grid">
+          <a class="topic-card algebra" onclick="comingSoon('Expanding Brackets'); return false;" href="#">
+            <div class="topic-icon algebra">( )</div>
+            <div class="topic-name">Expanding Brackets</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card algebra" onclick="comingSoon('Factorising'); return false;" href="#">
+            <div class="topic-icon algebra">ab</div>
+            <div class="topic-name">Factorising</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span class="filled"></span></div></div>
+          </a>
+          <a class="topic-card algebra done" onclick="comingSoon('Solving Equations'); return false;" href="#">
+            <div class="topic-icon algebra">x=</div>
+            <div class="topic-name">Solving Equations</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card algebra" onclick="comingSoon('Straight Line Graphs'); return false;" href="#">
+            <div class="topic-icon algebra">y=mx</div>
+            <div class="topic-name">Straight Line Graphs</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span class="filled"></span></div></div>
+          </a>
+          <a class="topic-card algebra" onclick="comingSoon('Quadratics'); return false;" href="#">
+            <div class="topic-icon algebra">ax²</div>
+            <div class="topic-name">Quadratics</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span class="filled"></span></div></div>
+          </a>
+          <a class="topic-card algebra" onclick="comingSoon('Sequences'); return false;" href="#">
+            <div class="topic-icon algebra">…</div>
+            <div class="topic-name">Sequences</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- GEOMETRY -->
+      <div class="category-section">
+        <div class="category-label">
+          <h3>Geometry &amp; Measures</h3>
+          <span class="cat-pill geometry">Foundation + Higher</span>
+        </div>
+        <div class="topic-grid">
+          <a class="topic-card geometry done" onclick="comingSoon('Pythagoras'); return false;" href="#">
+            <div class="topic-icon geometry">△</div>
+            <div class="topic-name">Pythagoras' Theorem</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card geometry done" onclick="comingSoon('Trigonometry'); return false;" href="#">
+            <div class="topic-icon geometry">sin</div>
+            <div class="topic-name">Trigonometry</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span class="filled"></span></div></div>
+          </a>
+          <a class="topic-card geometry" onclick="comingSoon('Area & Perimeter'); return false;" href="#">
+            <div class="topic-icon geometry">□</div>
+            <div class="topic-name">Area &amp; Perimeter</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span></span><span></span></div></div>
+          </a>
+          <a class="topic-card geometry" onclick="comingSoon('Circles'); return false;" href="#">
+            <div class="topic-icon geometry">○</div>
+            <div class="topic-name">Circles</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card geometry" onclick="comingSoon('Transformations'); return false;" href="#">
+            <div class="topic-icon geometry">↺</div>
+            <div class="topic-name">Transformations</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card geometry done" onclick="comingSoon('Angles'); return false;" href="#">
+            <div class="topic-icon geometry">∠</div>
+            <div class="topic-name">Angles</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span></span><span></span></div></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- RATIO -->
+      <div class="category-section">
+        <div class="category-label">
+          <h3>Ratio, Proportion &amp; Rates of Change</h3>
+          <span class="cat-pill ratio">Foundation + Higher</span>
+        </div>
+        <div class="topic-grid">
+          <a class="topic-card ratio" onclick="comingSoon('Ratio'); return false;" href="#">
+            <div class="topic-icon ratio">∶</div>
+            <div class="topic-name">Ratio</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+          <a class="topic-card ratio" onclick="comingSoon('Proportion'); return false;" href="#">
+            <div class="topic-icon ratio">∝</div>
+            <div class="topic-name">Direct &amp; Inverse Proportion</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span class="filled"></span></div></div>
+          </a>
+          <a class="topic-card ratio" onclick="comingSoon('Speed Distance Time'); return false;" href="#">
+            <div class="topic-icon ratio">⏱</div>
+            <div class="topic-name">Speed, Distance &amp; Time</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- STATISTICS -->
+      <div class="category-section">
+        <div class="category-label">
+          <h3>Statistics &amp; Probability</h3>
+          <span class="cat-pill data">Foundation + Higher</span>
+        </div>
+        <div class="topic-grid">
+          <a class="topic-card data" onclick="comingSoon('Averages'); return false;" href="#">
+            <div class="topic-icon data">x̄</div>
+            <div class="topic-name">Mean, Median &amp; Mode</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span></span><span></span></div></div>
+          </a>
+          <a class="topic-card data" onclick="comingSoon('Probability'); return false;" href="#">
+            <div class="topic-icon data">P</div>
+            <div class="topic-name">Probability</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span class="filled"></span></div></div>
+          </a>
+          <a class="topic-card data" onclick="comingSoon('Scatter Graphs'); return false;" href="#">
+            <div class="topic-icon data">∴</div>
+            <div class="topic-name">Scatter Graphs</div>
+            <div class="topic-meta"><span class="q-count">Coming soon</span><div class="difficulty"><span class="filled"></span><span class="filled"></span><span></span></div></div>
+          </a>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div><!-- end page-home -->
+
+
+<!-- ══════════════════════════════════════════
+     PAGE: FRACTIONS WORKSHEET
+══════════════════════════════════════════ -->
+<div id="page-fractions" class="page">
+
+  <div class="ws-page-hero">
+    <div class="ws-breadcrumb">
+      <a onclick="showPage('home')">← All topics</a>
+      <span>/</span>
+      <span>Number</span>
+      <span>/</span>
+      <span style="color:#fff">Fractions</span>
+    </div>
+    <h1>Fractions</h1>
+    <p>Work through each section in order — questions get progressively harder, finishing with exam-style problems.</p>
+    <div class="ws-meta-pills">
+      <span class="ws-meta-pill">Foundation &amp; Higher</span>
+      <span class="ws-meta-pill">10 questions</span>
+      <span class="ws-meta-pill">25–35 min</span>
+      <span class="ws-meta-pill">4 sections</span>
+    </div>
+  </div>
+
+  <div class="ws-container">
+
+    <!-- SECTION TABS -->
+    <div class="ws-tabs">
+      <button class="ws-tab active" onclick="switchSection(0)">
+        <span class="tab-label">Section A</span>
+        <span class="tab-sub">Simplifying</span>
+      </button>
+      <button class="ws-tab" onclick="switchSection(1)">
+        <span class="tab-label">Section B</span>
+        <span class="tab-sub">Adding &amp; Subtracting</span>
+      </button>
+      <button class="ws-tab" onclick="switchSection(2)">
+        <span class="tab-label">Section C</span>
+        <span class="tab-sub">Multiplying &amp; Dividing</span>
+      </button>
+      <button class="ws-tab" onclick="switchSection(3)">
+        <span class="tab-label">Section D</span>
+        <span class="tab-sub">Exam-style</span>
+      </button>
+    </div>
+
+    <!-- ── SECTION A ── -->
+    <div class="ws-section active" id="sec-0">
+      <div class="section-intro">
+        <div class="section-intro-icon a">🟢</div>
+        <div>
+          <h3>Section A — Simplifying fractions</h3>
+          <p>Find the highest common factor (HCF) of the numerator and denominator, then divide both by it. Give your answer as a fraction in its simplest form, e.g. <strong>3/4</strong></p>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">1</span>
+          <span class="q-text">Simplify &nbsp;<span class="frac"><span>6</span><span class="bar"></span><span>8</span></span></span>
+          <input class="ans" id="a1" placeholder="?/?" data-ans="3/4">
+          <button class="check-btn" onclick="check('a1','f1','s0')">Check</button>
+          <span class="mark">[1 mark]</span>
+        </div>
+        <div class="feedback" id="f1"></div>
+        <button class="hint-btn" onclick="toggleHint('h1')">💡 Show hint</button>
+        <div class="hint-text" id="h1">The HCF of 6 and 8 is 2. Divide both the numerator and denominator by 2.</div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">2</span>
+          <span class="q-text">Simplify &nbsp;<span class="frac"><span>15</span><span class="bar"></span><span>25</span></span></span>
+          <input class="ans" id="a2" placeholder="?/?" data-ans="3/5">
+          <button class="check-btn" onclick="check('a2','f2','s0')">Check</button>
+          <span class="mark">[1 mark]</span>
+        </div>
+        <div class="feedback" id="f2"></div>
+        <button class="hint-btn" onclick="toggleHint('h2')">💡 Show hint</button>
+        <div class="hint-text" id="h2">The HCF of 15 and 25 is 5.</div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">3</span>
+          <span class="q-text">Simplify &nbsp;<span class="frac"><span>36</span><span class="bar"></span><span>48</span></span></span>
+          <input class="ans" id="a3" placeholder="?/?" data-ans="3/4">
+          <button class="check-btn" onclick="check('a3','f3','s0')">Check</button>
+          <span class="mark">[1 mark]</span>
+        </div>
+        <div class="feedback" id="f3"></div>
+        <button class="hint-btn" onclick="toggleHint('h3')">💡 Show hint</button>
+        <div class="hint-text" id="h3">The HCF of 36 and 48 is 12. Can you spot it? Try listing factors of each number.</div>
+      </div>
+
+      <div class="score-bar">
+        <div><div class="score-label">Section A score</div><div class="score-val"><span id="sc-s0">0</span>/3</div></div>
+        <div class="progress-track"><div class="progress-fill" id="prog-s0"></div></div>
+        <button class="check-all-btn" onclick="checkAll(['a1','a2','a3'],['f1','f2','f3'],'s0',3)">Check all</button>
+      </div>
+      <div class="section-nav">
+        <span></span>
+        <button class="sec-nav-btn primary" onclick="switchSection(1)">Next: Adding &amp; Subtracting →</button>
+      </div>
+    </div>
+
+    <!-- ── SECTION B ── -->
+    <div class="ws-section" id="sec-1">
+      <div class="section-intro">
+        <div class="section-intro-icon b">🟠</div>
+        <div>
+          <h3>Section B — Adding &amp; subtracting fractions</h3>
+          <p>Always find a common denominator first. Write your answer as a fraction in its simplest form, e.g. <strong>5/6</strong></p>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">4</span>
+          <span class="q-text"><span class="frac"><span>1</span><span class="bar"></span><span>4</span></span> + <span class="frac"><span>1</span><span class="bar"></span><span>4</span></span></span>
+          <input class="ans" id="a4" placeholder="?/?" data-ans="1/2" data-alts="2/4">
+          <button class="check-btn" onclick="check('a4','f4','s1')">Check</button>
+          <span class="mark">[1 mark]</span>
+        </div>
+        <div class="feedback" id="f4"></div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">5</span>
+          <span class="q-text"><span class="frac"><span>2</span><span class="bar"></span><span>3</span></span> + <span class="frac"><span>1</span><span class="bar"></span><span>6</span></span></span>
+          <input class="ans" id="a5" placeholder="?/?" data-ans="5/6">
+          <button class="check-btn" onclick="check('a5','f5','s1')">Check</button>
+          <span class="mark">[1 mark]</span>
+        </div>
+        <div class="feedback" id="f5"></div>
+        <button class="hint-btn" onclick="toggleHint('h5')">💡 Show hint</button>
+        <div class="hint-text" id="h5">The LCM of 3 and 6 is 6. Convert ²⁄₃ into sixths first: ²⁄₃ = ⁴⁄₆</div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">6</span>
+          <span class="q-text"><span class="frac"><span>3</span><span class="bar"></span><span>4</span></span> − <span class="frac"><span>1</span><span class="bar"></span><span>3</span></span></span>
+          <input class="ans" id="a6" placeholder="?/?" data-ans="5/12">
+          <button class="check-btn" onclick="check('a6','f6','s1')">Check</button>
+          <span class="mark">[1 mark]</span>
+        </div>
+        <div class="feedback" id="f6"></div>
+        <button class="hint-btn" onclick="toggleHint('h6')">💡 Show hint</button>
+        <div class="hint-text" id="h6">LCM of 4 and 3 is 12. So ¾ = ⁹⁄₁₂ and ⅓ = ⁴⁄₁₂. Now subtract.</div>
+      </div>
+
+      <div class="score-bar">
+        <div><div class="score-label">Section B score</div><div class="score-val"><span id="sc-s1">0</span>/3</div></div>
+        <div class="progress-track"><div class="progress-fill" id="prog-s1"></div></div>
+        <button class="check-all-btn" onclick="checkAll(['a4','a5','a6'],['f4','f5','f6'],'s1',3)">Check all</button>
+      </div>
+      <div class="section-nav">
+        <button class="sec-nav-btn" onclick="switchSection(0)">← Section A</button>
+        <button class="sec-nav-btn primary" onclick="switchSection(2)">Next: Multiplying &amp; Dividing →</button>
+      </div>
+    </div>
+
+    <!-- ── SECTION C ── -->
+    <div class="ws-section" id="sec-2">
+      <div class="section-intro">
+        <div class="section-intro-icon c">🔵</div>
+        <div>
+          <h3>Section C — Multiplying &amp; dividing fractions</h3>
+          <p>To multiply: multiply numerators together and denominators together, then simplify.<br>To divide: Keep, Change, Flip — keep the first fraction, change ÷ to ×, flip the second.</p>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">7</span>
+          <span class="q-text"><span class="frac"><span>2</span><span class="bar"></span><span>5</span></span> × <span class="frac"><span>3</span><span class="bar"></span><span>4</span></span></span>
+          <input class="ans" id="a7" placeholder="?/?" data-ans="3/10" data-alts="6/20">
+          <button class="check-btn" onclick="check('a7','f7','s2')">Check</button>
+          <span class="mark">[1 mark]</span>
+        </div>
+        <div class="feedback" id="f7"></div>
+        <button class="hint-btn" onclick="toggleHint('h7')">💡 Show hint</button>
+        <div class="hint-text" id="h7">2 × 3 = 6 and 5 × 4 = 20, giving ⁶⁄₂₀. Now simplify by dividing by the HCF of 6 and 20.</div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">8</span>
+          <span class="q-text"><span class="frac"><span>3</span><span class="bar"></span><span>5</span></span> ÷ <span class="frac"><span>2</span><span class="bar"></span><span>3</span></span></span>
+          <input class="ans" id="a8" placeholder="?/?" data-ans="9/10">
+          <button class="check-btn" onclick="check('a8','f8','s2')">Check</button>
+          <span class="mark">[1 mark]</span>
+        </div>
+        <div class="feedback" id="f8"></div>
+        <button class="hint-btn" onclick="toggleHint('h8')">💡 Show hint</button>
+        <div class="hint-text" id="h8">Keep ³⁄₅, change ÷ to ×, flip ²⁄₃ to ³⁄₂. So: ³⁄₅ × ³⁄₂ = ⁹⁄₁₀</div>
+      </div>
+
+      <div class="score-bar">
+        <div><div class="score-label">Section C score</div><div class="score-val"><span id="sc-s2">0</span>/2</div></div>
+        <div class="progress-track"><div class="progress-fill" id="prog-s2"></div></div>
+        <button class="check-all-btn" onclick="checkAll(['a7','a8'],['f7','f8'],'s2',2)">Check all</button>
+      </div>
+      <div class="section-nav">
+        <button class="sec-nav-btn" onclick="switchSection(1)">← Section B</button>
+        <button class="sec-nav-btn primary" onclick="switchSection(3)">Next: Exam-style →</button>
+      </div>
+    </div>
+
+    <!-- ── SECTION D ── -->
+    <div class="ws-section" id="sec-3">
+      <div class="section-intro">
+        <div class="section-intro-icon d">🔴</div>
+        <div>
+          <h3>Section D — Exam-style questions</h3>
+          <p>These questions are similar to those you'd see in a GCSE exam. Show your working clearly — marks can be awarded for method even if the final answer is wrong.</p>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row">
+          <span class="q-num">9</span>
+          <span class="q-text">
+            Show that &nbsp;
+            <span class="frac"><span>1</span><span class="bar"></span><span>2</span></span> +
+            <span class="frac"><span>1</span><span class="bar"></span><span>3</span></span> +
+            <span class="frac"><span>1</span><span class="bar"></span><span>6</span></span> = 1
+          </span>
+          <span class="mark">[2 marks]</span>
+        </div>
+        <div style="font-size:13px; color:var(--text-mid); margin: 4px 0 8px 30px;">Type <strong>1</strong> when you have shown this with your working.</div>
+        <div class="q-row">
+          <span style="min-width:20px"></span>
+          <input class="ans" id="a9" placeholder="1" data-ans="1">
+          <button class="check-btn" onclick="check('a9','f9','s3')">Check</button>
+        </div>
+        <div class="feedback" id="f9"></div>
+        <button class="hint-btn" onclick="toggleHint('h9')">💡 Show hint</button>
+        <div class="hint-text" id="h9">Convert all three to sixths: ³⁄₆ + ²⁄₆ + ¹⁄₆ = ⁶⁄₆ = 1. For "Show that" questions in the exam, always write each step clearly.</div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-row" style="flex-wrap:wrap; gap:6px;">
+          <span class="q-num">10</span>
+          <span class="q-text" style="min-width:280px;">
+            A recipe needs <span class="frac"><span>3</span><span class="bar"></span><span>4</span></span> of a bag of flour.
+            Emma already has <span class="frac"><span>1</span><span class="bar"></span><span>2</span></span> a bag.
+            What fraction of a bag does she still need to buy?
+          </span>
+          <span class="mark">[2 marks]</span>
+        </div>
+        <div class="q-row" style="margin-top:8px;">
+          <span style="min-width:20px"></span>
+          <input class="ans" id="a10" placeholder="?/?" data-ans="1/4">
+          <button class="check-btn" onclick="check('a10','f10','s3')">Check</button>
+        </div>
+        <div class="feedback" id="f10"></div>
+        <button class="hint-btn" onclick="toggleHint('h10')">💡 Show hint</button>
+        <div class="hint-text" id="h10">She needs ¾ in total and already has ½. You need to work out ¾ − ½. Find a common denominator first.</div>
+      </div>
+
+      <div class="score-bar">
+        <div><div class="score-label">Section D score</div><div class="score-val"><span id="sc-s3">0</span>/2</div></div>
+        <div class="progress-track"><div class="progress-fill" id="prog-s3"></div></div>
+        <button class="check-all-btn" onclick="checkAll(['a9','a10'],['f9','f10'],'s3',2)">Check all</button>
+      </div>
+
+      <!-- overall score -->
+      <div style="margin-top:1.5rem; background: linear-gradient(135deg, var(--orange-dk), var(--orange)); border-radius: var(--radius); padding: 1.25rem 1.5rem; color:#fff; display:flex; align-items:center; gap:16px;">
+        <div style="font-size:36px; font-weight:700;" id="total-score">0</div>
+        <div>
+          <div style="font-size:14px; opacity:0.85; margin-bottom:2px;">Total score out of 10</div>
+          <div style="font-size:13px; opacity:0.7;" id="total-msg">Complete all sections to see your final score.</div>
+        </div>
+        <button onclick="showPage('home')" style="margin-left:auto; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); color:#fff; border-radius:8px; padding:8px 16px; font-size:13px; font-family:'DM Sans',sans-serif; cursor:pointer;">← Back to topics</button>
+      </div>
+
+      <div class="section-nav">
+        <button class="sec-nav-btn" onclick="switchSection(2)">← Section C</button>
+        <span></span>
+      </div>
+    </div>
+
+  </div><!-- end ws-container -->
+</div><!-- end page-fractions -->
+
+<footer>
+  <strong>Maths Kitchen</strong> · GCSE Maths Practice for Years 9–11 · &copy; 2025
+</footer>
+
+<script>
+/* ── PAGE ROUTING ── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function comingSoon(name) {
+  alert(name + ' — coming soon! Only Fractions is live in this demo.');
+}
+
+/* ── SECTION TABS ── */
+function switchSection(idx) {
+  document.querySelectorAll('.ws-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.ws-section').forEach((s,i) => s.classList.toggle('active', i===idx));
+  window.scrollTo(0, 0);
+}
+
+/* ── ANSWER CHECKING ── */
+const correctAnswers = {
+  a1:  ['3/4'],
+  a2:  ['3/5'],
+  a3:  ['3/4'],
+  a4:  ['1/2','2/4'],
+  a5:  ['5/6'],
+  a6:  ['5/12'],
+  a7:  ['3/10','6/20'],
+  a8:  ['9/10'],
+  a9:  ['1'],
+  a10: ['1/4']
+};
+
+function normalise(v) {
+  return v.replace(/\s/g,'').toLowerCase();
+}
+
+function check(inputId, feedbackId, sectionId) {
+  const inp = document.getElementById(inputId);
+  const fb  = document.getElementById(feedbackId);
+  const val = normalise(inp.value);
+  if (!val) return;
+  const accepted = (correctAnswers[inputId] || []).map(normalise);
+  if (accepted.includes(val)) {
+    inp.className = 'ans correct';
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback ok';
+  } else {
+    inp.className = 'ans wrong';
+    fb.textContent = '✗ Not quite — check your working and try again.';
+    fb.className = 'feedback no';
+  }
+  updateSectionScore(sectionId);
+  updateTotalScore();
+}
+
+function checkAll(inputIds, feedbackIds, sectionId, max) {
+  inputIds.forEach((id,i) => check(id, feedbackIds[i], sectionId));
+}
+
+function updateSectionScore(sectionId) {
+  const sIdx = parseInt(sectionId.replace('s',''));
+  const allIds = [['a1','a2','a3'],['a4','a5','a6'],['a7','a8'],['a9','a10']];
+  const max    = [3,3,2,2];
+  const ids = allIds[sIdx];
+  let sc = 0;
+  ids.forEach(id => { if (document.getElementById(id).classList.contains('correct')) sc++; });
+  document.getElementById('sc-' + sectionId).textContent = sc;
+  document.getElementById('prog-' + sectionId).style.width = (sc / max[sIdx] * 100) + '%';
+}
+
+function updateTotalScore() {
+  let total = 0;
+  ['a1','a2','a3','a4','a5','a6','a7','a8','a9','a10'].forEach(id => {
+    if (document.getElementById(id).classList.contains('correct')) total++;
+  });
+  document.getElementById('total-score').textContent = total;
+  const msgs = ['', 'Keep going — you can do it!', 'Good start — keep practising!',
+    'Getting there!', 'Not bad!', 'Halfway there!',
+    'More than halfway — well done!', 'Good work!', 'Great effort!',
+    'Almost perfect!', '🌟 Full marks — excellent work!'];
+  document.getElementById('total-msg').textContent = msgs[total] || '';
+}
+
+function toggleHint(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+/* sidebar filter UI */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.closest('.sidebar-section').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+document.querySelectorAll('.view-toggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
